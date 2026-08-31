@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swag FreshCart — Grocery Store</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background-color: #f4f6f8; color: #2d3748; min-height: 100vh; }
+    
+    /* Login Page Styling (Sauce Labs Style) */
+    .login-container { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; background: #132329; padding: 1rem; color: white; }
+    .login-logo { font-size: 2.25rem; font-weight: 800; margin-bottom: 1.5rem; letter-spacing: -0.5px; color: #10b981; display: flex; align-items: center; gap: 0.5rem; }
+    .login-card { background: white; color: #2d3748; width: 100%; max-width: 420px; border-radius: 0.75rem; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3); }
+    .login-card h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 1.25rem; text-align: center; color: #132329; }
+    
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; margin-bottom: 0.35rem; font-weight: 600; font-size: 0.875rem; color: #4a5568; }
+    .form-group input { width: 100%; padding: 0.75rem; border: 1px solid #cbd5e0; border-radius: 0.5rem; font-size: 1rem; transition: border-color 0.2s; }
+    .form-group input:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+    
+    .btn-submit { width: 100%; background: #10b981; color: white; border: none; padding: 0.85rem; border-radius: 0.5rem; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: background 0.2s; }
+    .btn-submit:hover { background: #059669; }
+
+    .error-box { display: none; background: #fee2e2; border: 1px solid #f87171; color: #991b1b; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 600; margin-bottom: 1rem; text-align: center; }
+    
+    /* Credentials Callout Box */
+    .credentials-box { margin-top: 1.5rem; background: #edf2f7; border-radius: 0.5rem; padding: 1rem; font-size: 0.85rem; border-left: 4px solid #10b981; }
+    .credentials-box h4 { margin-bottom: 0.5rem; color: #1a202c; font-weight: 700; }
+    .credentials-box ul { list-style: none; padding-left: 0; }
+    .credentials-box li { margin-bottom: 0.25rem; font-family: monospace; color: #2d3748; }
+
+    /* Main Store View Styling */
+    #main-store-view { display: none; }
+    header { background-color: #132329; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 50; }
+    .brand { display: flex; align-items: center; gap: 0.75rem; font-size: 1.5rem; font-weight: 700; color: #10b981; }
+    .user-tag { font-size: 0.9rem; color: #a0aec0; background: rgba(255,255,255,0.1); padding: 0.3rem 0.75rem; border-radius: 9999px; }
+    .header-actions { display: flex; align-items: center; gap: 1rem; }
+    
+    .cart-btn { background: #10b981; color: white; border: none; padding: 0.5rem 1.25rem; border-radius: 9999px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: transform 0.2s; }
+    .cart-btn:hover { transform: scale(1.05); }
+    .cart-count { background: #ef4444; color: white; border-radius: 9999px; padding: 0.1rem 0.55rem; font-size: 0.85rem; font-weight: 700; }
+    .logout-btn { background: none; border: 1px solid #718096; color: #cbd5e0; padding: 0.4rem 0.85rem; border-radius: 0.375rem; cursor: pointer; font-size: 0.85rem; }
+    .logout-btn:hover { background: #2d3748; color: white; }
+
+    main { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+    
+    .filters { display: flex; gap: 0.75rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .filter-btn { background: white; border: 1px solid #cbd5e0; padding: 0.6rem 1.35rem; border-radius: 0.5rem; cursor: pointer; font-weight: 600; font-size: 0.95rem; color: #4a5568; transition: all 0.2s; }
+    .filter-btn.active, .filter-btn:hover { background: #10b981; color: white; border-color: #10b981; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; }
+    .card { background: white; border-radius: 0.75rem; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, box-shadow 0.2s; border: 1px solid #e2e8f0; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+    .card-icon { font-size: 3.5rem; text-align: center; margin-bottom: 0.5rem; background: #f7fafc; padding: 1rem; border-radius: 0.5rem; }
+    .card-title { font-size: 1.1rem; font-weight: 700; color: #1a202c; margin-bottom: 0.25rem; }
+    .card-unit { color: #718096; font-size: 0.875rem; margin-bottom: 1rem; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+    .card-price { font-size: 1.25rem; font-weight: 800; color: #059669; }
+    .add-btn { background: #10b981; color: white; border: none; padding: 0.55rem 1.1rem; border-radius: 0.375rem; font-weight: 600; cursor: pointer; transition: background 0.2s; position: relative; z-index: 2; }
+    .add-btn:hover { background: #059669; }
+
+    /* Modal Styling */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; justify-content: center; align-items: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: white; width: 90%; max-width: 550px; border-radius: 1rem; padding: 1.5rem; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem; }
+    .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #718096; }
+
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #edf2f7; }
+    .cart-item-info { display: flex; gap: 0.75rem; align-items: center; }
+    .qty-controls { display: flex; align-items: center; gap: 0.5rem; }
+    .qty-btn { background: #e2e8f0; border: none; width: 28px; height: 28px; border-radius: 0.25rem; font-weight: bold; cursor: pointer; }
+
+    .summary-row { display: flex; justify-content: space-between; margin: 0.5rem 0; font-size: 0.95rem; }
+    .summary-row.total { font-size: 1.2rem; font-weight: 700; color: #059669; border-top: 2px solid #e2e8f0; padding-top: 0.75rem; margin-top: 0.75rem; }
+
+    .checkout-btn { width: 100%; background: #10b981; color: white; border: none; padding: 0.85rem; border-radius: 0.5rem; font-weight: 700; font-size: 1.1rem; cursor: pointer; margin-top: 1rem; transition: background 0.2s; }
+    .checkout-btn:hover { background: #059669; }
+
+    .confirmation { text-align: center; padding: 2rem 1rem; }
+    .confirmation-icon { font-size: 4.5rem; margin-bottom: 1rem; }
+    .confirmation h2 { font-size: 1.75rem; color: #047857; margin-bottom: 0.5rem; font-weight: 800; }
+    .order-id { background: #ecfdf5; color: #047857; font-weight: 700; padding: 0.5rem 1rem; border-radius: 0.5rem; display: inline-block; margin: 1rem 0; border: 1px solid #a7f3d0; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-container">
+    <div class="login-logo">
+      <span>🛒</span> Swag FreshCart
+    </div>
+
+    <div class="login-card">
+      <h2>Account Login</h2>
+
+      <div class="error-box" id="login-error" data-test="error"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" data-test="username" placeholder="Enter username" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" data-test="password" placeholder="Enter password" required />
+        </div>
+
+        <button type="submit" class="btn-submit" id="login-btn" data-test="login-button">Login</button>
+      </form>
+
+      <!-- Credentials Display Box -->
+      <div class="credentials-box" data-test="login-credentials">
+        <h4>Accepted Usernames:</h4>
+        <ul>
+          <li>standard_user</li>
+          <li>premium_user</li>
+          <li>veggie_user</li>
+        </ul>
+        <h4 style="margin-top: 0.75rem;">Password for all users:</h4>
+        <ul>
+          <li>grocery123</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN STORE VIEW -->
+  <div id="main-store-view">
+    <header>
+      <div class="brand">
+        <span>🛒</span> Swag FreshCart
+      </div>
+
+      <div class="header-actions">
+        <span class="user-tag" id="logged-user-tag" data-test="user-tag">standard_user</span>
+        <button class="cart-btn" id="open-cart-btn" data-test="open-cart">
+          Cart <span class="cart-count" id="cart-count" data-test="cart-count">0</span>
+        </button>
+        <button class="logout-btn" id="logout-btn" data-test="logout">Logout</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="filters">
+        <button class="filter-btn active" data-category="all" data-test="filter-all">All Items</button>
+        <button class="filter-btn" data-category="snacks" data-test="filter-snacks">🍿 Snacks</button>
+        <button class="filter-btn" data-category="vegetables" data-test="filter-vegetables">🥦 Vegetables</button>
+        <button class="filter-btn" data-category="fruits" data-test="filter-fruits">🍎 Fruits</button>
+      </div>
+
+      <div class="grid" id="product-grid" data-test="product-grid">
+        <!-- Dynamically populated -->
+      </div>
+    </main>
+  </div>
+
+  <!-- CART & CHECKOUT MODAL -->
+  <div class="modal-backdrop" id="cart-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Shopping Cart</h2>
+        <button class="close-btn" id="close-modal">&times;</button>
+      </div>
+
+      <!-- Cart Items View -->
+      <div id="cart-view">
+        <div id="cart-items-list" data-test="cart-items-list"></div>
+
+        <div id="cart-summary" style="margin-top: 1rem;">
+          <div class="summary-row"><span>Subtotal</span><span id="summary-subtotal" data-test="summary-subtotal">$0.00</span></div>
+          <div class="summary-row"><span>Estimated Tax (8%)</span><span id="summary-tax" data-test="summary-tax">$0.00</span></div>
+          <div class="summary-row"><span>Delivery Fee</span><span id="summary-delivery" data-test="summary-delivery">$0.00</span></div>
+          <div class="summary-row total"><span>Total</span><span id="summary-total" data-test="summary-total">$0.00</span></div>
+        </div>
+
+        <button class="checkout-btn" id="proceed-checkout-btn" data-test="proceed-checkout">Proceed to Checkout</button>
+      </div>
+
+      <!-- Checkout Form View -->
+      <div id="checkout-view" style="display: none;">
+        <form id="checkout-form">
+          <div class="form-group">
+            <label for="cust-name">Full Name</label>
+            <input type="text" id="cust-name" data-test="cust-name" required placeholder="e.g. Alex Morgan" />
+          </div>
+          <div class="form-group">
+            <label for="cust-address">Delivery Address</label>
+            <input type="text" id="cust-address" data-test="cust-address" required placeholder="e.g. 742 Evergreen Terrace" />
+          </div>
+          <button type="submit" class="checkout-btn" id="place-order-btn" data-test="place-order">Place Order</button>
+        </form>
+      </div>
+
+      <!-- Order Confirmation View -->
+      <div id="confirmation-view" style="display: none;">
+        <div class="confirmation">
+          <div class="confirmation-icon">🎉</div>
+          <h2 data-test="confirmation-header">Thanks for shopping!</h2>
+          <p>Your fresh groceries are on their way.</p>
+          <div class="order-id" id="confirmed-order-id" data-test="confirmed-order-id">GROC-1001</div>
+          <p>Order Total: <strong id="confirmed-total" data-test="confirmed-total">$0.00</strong></p>
+          <button class="checkout-btn" id="continue-shopping-btn" data-test="continue-shopping" style="margin-top: 1.5rem;">Continue Shopping</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let products = [];
+    let cart = []; // [{ id, quantity }]
+    let currentUser = null;
+
+    // DOM Elements
+    const loginView = document.getElementById('login-view');
+    const mainStoreView = document.getElementById('main-store-view');
+    const loginForm = document.getElementById('login-form');
+    const loginError = document.getElementById('login-error');
+    const loggedUserTag = document.getElementById('logged-user-tag');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    const grid = document.getElementById('product-grid');
+    const cartBtn = document.getElementById('open-cart-btn');
+    const cartCount = document.getElementById('cart-count');
+    const modalBackdrop = document.getElementById('cart-modal');
+    const closeModal = document.getElementById('close-modal');
+    const cartView = document.getElementById('cart-view');
+    const checkoutView = document.getElementById('checkout-view');
+    const confirmationView = document.getElementById('confirmation-view');
+    const modalTitle = document.getElementById('modal-title');
+    const proceedCheckoutBtn = document.getElementById('proceed-checkout-btn');
+    const checkoutForm = document.getElementById('checkout-form');
+    const continueShoppingBtn = document.getElementById('continue-shopping-btn');
+
+    // Login Form Submission
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.style.display = 'none';
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          currentUser = data.username;
+          loggedUserTag.textContent = currentUser;
+          loginView.style.display = 'none';
+          mainStoreView.style.display = 'block';
+          loadProducts('all');
+        } else {
+          const errData = await res.json();
+          loginError.textContent = errData.error || 'Epic sadface: Username and password do not match any user in this service';
+          loginError.style.display = 'block';
+        }
+      } catch (err) {
+        loginError.textContent = 'Network error during login.';
+        loginError.style.display = 'block';
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      currentUser = null;
+      cart = [];
+      updateCartBadge();
+      mainStoreView.style.display = 'none';
+      loginView.style.display = 'flex';
+      document.getElementById('password').value = '';
+    });
+
+    // Fetch Products
+    async function loadProducts(category = 'all') {
+      const res = await fetch(`/api/groceries?category=${category}`);
+      products = await res.json();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      grid.innerHTML = products.map(p => `
+        <div class="card" data-test="grocery-card" data-name="${p.name}">
+          <div class="card-icon">${p.image}</div>
+          <div class="card-title" data-test="card-title">${p.name}</div>
+          <div class="card-unit">${p.unit}</div>
+          <div class="card-footer">
+            <div class="card-price" data-test="card-price">$${p.price.toFixed(2)}</div>
+            <button class="add-btn" data-test="add-to-cart" onclick="addToCart(${p.id})">Add to Cart</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Category Filters
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        loadProducts(btn.dataset.category);
+      });
+    });
+
+    // Cart Logic
+    window.addToCart = function(id) {
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ id, quantity: 1 });
+      }
+      updateCartBadge();
+    };
+
+    function updateCartBadge() {
+      const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+      cartCount.textContent = totalQty;
+    }
+
+    function renderCartModal() {
+      const itemsList = document.getElementById('cart-items-list');
+      if (cart.length === 0) {
+        itemsList.innerHTML = '<p style="text-align:center; color:#a0aec0; margin: 2rem 0;">Your cart is empty.</p>';
+        proceedCheckoutBtn.style.display = 'none';
+        updateSummary(0, 0, 0, 0);
+        return;
+      }
+
+      proceedCheckoutBtn.style.display = 'block';
+      let subtotal = 0;
+
+      itemsList.innerHTML = cart.map(item => {
+        const prod = products.find(p => p.id === item.id);
+        const itemTotal = prod.price * item.quantity;
+        subtotal += itemTotal;
+        return `
+          <div class="cart-item" data-test="cart-item" data-id="${prod.id}">
+            <div class="cart-item-info">
+              <span>${prod.image}</span>
+              <div>
+                <strong>${prod.name}</strong>
+                <div style="font-size:0.85rem; color:#718096;">$${prod.price.toFixed(2)} / unit</div>
+              </div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+              <span data-test="item-qty">${item.quantity}</span>
+              <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      subtotal = Math.round(subtotal * 100) / 100;
+      const tax = Math.round(subtotal * 0.08 * 100) / 100;
+      const delivery = subtotal > 20 || subtotal === 0 ? 0 : 3.99;
+      const total = Math.round((subtotal + tax + delivery) * 100) / 100;
+
+      updateSummary(subtotal, tax, delivery, total);
+    }
+
+    window.changeQty = function(id, delta) {
+      const idx = cart.findIndex(item => item.id === id);
+      if (idx !== -1) {
+        cart[idx].quantity += delta;
+        if (cart[idx].quantity <= 0) {
+          cart.splice(idx, 1);
+        }
+      }
+      updateCartBadge();
+      renderCartModal();
+    };
+
+    function updateSummary(subtotal, tax, delivery, total) {
+      document.getElementById('summary-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById('summary-tax').textContent = `$${tax.toFixed(2)}`;
+      document.getElementById('summary-delivery').textContent = `$${delivery.toFixed(2)}`;
+      document.getElementById('summary-total').textContent = `$${total.toFixed(2)}`;
+    }
+
+    // Modal Control
+    cartBtn.addEventListener('click', () => {
+      cartView.style.display = 'block';
+      checkoutView.style.display = 'none';
+      confirmationView.style.display = 'none';
+      modalTitle.textContent = 'Shopping Cart';
+      renderCartModal();
+      modalBackdrop.classList.add('open');
+    });
+
+    closeModal.addEventListener('click', () => {
+      modalBackdrop.classList.remove('open');
+    });
+
+    proceedCheckoutBtn.addEventListener('click', () => {
+      cartView.style.display = 'none';
+      checkoutView.style.display = 'block';
+      modalTitle.textContent = 'Checkout Details';
+    });
+
+    // Submit Order
+    checkoutForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const customerName = document.getElementById('cust-name').value;
+      const address = document.getElementById('cust-address').value;
+
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customerName, address, items: cart })
+      });
+
+      if (res.ok) {
+        const orderData = await res.json();
+        document.getElementById('confirmed-order-id').textContent = orderData.orderId;
+        document.getElementById('confirmed-total').textContent = `$${orderData.total.toFixed(2)}`;
+
+        checkoutView.style.display = 'none';
+        confirmationView.style.display = 'block';
+        modalTitle.textContent = 'Order Placed';
+
+        // Clear cart
+        cart = [];
+        updateCartBadge();
+      }
+    });
+
+    // Continue Shopping Button -> Close modal & return to main store view
+    continueShoppingBtn.addEventListener('click', () => {
+      modalBackdrop.classList.remove('open');
+      loadProducts('all');
+    });
+  </script>
+</body>
+</html>

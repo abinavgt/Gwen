@@ -1,0 +1,30 @@
+{
+  "name": "qa-automation-framework",
+  "version": "1.0.0",
+  "description": "End-to-end QA automation framework: E2E, API, and A/B-test validation suites with CI/CD and auto bug-filing.",
+  "type": "commonjs",
+  "scripts": {
+    "test": "playwright test",
+    "test:e2e": "playwright test tests/e2e",
+    "test:api": "playwright test tests/api",
+    "test:ab": "playwright test tests/ab-testing",
+    "test:grocery": "playwright test tests/e2e/grocery.spec.js tests/api/grocery-api.spec.js",
+    "start:app": "node server.js",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "report": "playwright show-report",
+    "file-bugs": "node scripts/file-bug-on-failure.js"
+  },
+  "keywords": ["qa", "automation", "playwright", "testing"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.47.0"
+  },
+  "dependencies": {
+    "@octokit/rest": "^20.1.1",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "validUser": {
+    "username": "standard_user",
+    "password": "secret_sauce"
+  },
+  "lockedOutUser": {
+    "username": "locked_out_user",
+    "password": "secret_sauce"
+  },
+  "problemUser": {
+    "username": "problem_user",
+    "password": "secret_sauce"
+  },
+  "invalidUser": {
+    "username": "not_a_real_user",
+    "password": "wrong_password"
+  },
+  "checkoutInfo": {
+    "firstName": "Jordan",
+    "lastName": "Rivera",
+    "postalCode": "141001"
+  }
+}

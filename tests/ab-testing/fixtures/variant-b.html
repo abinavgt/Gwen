@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Landing Page - Variant B</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 80px; }
+    .headline { font-size: 28px; color: #222; }
+    .cta {
+      background-color: #188038;
+      color: white;
+      font-size: 18px;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body data-variant="{{VARIANT}}">
+  <h1 class="headline">Limited Time Offer — Act Fast</h1>
+  <p>Join thousands of happy customers this week.</p>
+  <button id="cta-button" class="cta">Buy Now</button>
+
+  <script>
+    document.getElementById('cta-button').addEventListener('click', async () => {
+      const variant = document.body.getAttribute('data-variant');
+      await fetch('/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: 'conversion', variant, page: 'landing' }),
+      });
+      document.getElementById('cta-button').textContent = 'Thanks!';
+    });
+  </script>
+</body>
+</html>
