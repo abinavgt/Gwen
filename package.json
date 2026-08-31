@@ -9,6 +9,7 @@
     "test:api": "playwright test tests/api",
     "test:ab": "playwright test tests/ab-testing",
     "test:grocery": "playwright test tests/e2e/grocery.spec.js tests/api/grocery-api.spec.js",
+    "start": "node server.js",
     "start:app": "node server.js",
     "test:headed": "playwright test --headed",
     "test:debug": "playwright test --debug",

@@ -116,4 +116,9 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, GROCERIES, VALID_USERS, VALID_PASSWORD };
+app.GROCERIES = GROCERIES;
+app.VALID_USERS = VALID_USERS;
+app.VALID_PASSWORD = VALID_PASSWORD;
+app.app = app;
+
+module.exports = app;
