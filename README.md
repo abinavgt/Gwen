@@ -203,4 +203,4 @@ npm run file-bugs
 
 Each run installs dependencies, installs browsers, runs all three suites, uploads the HTML report as a downloadable artifact, and files GitHub issues for any failures using the repository's built-in `GITHUB_TOKEN` (no extra secret setup needed in CI).
 
->>>>>>> 7e3d4ed (feat: complete QA automation framework with E2E, API, A/B testing & CI/CD workflows)
+###(feat: complete QA automation framework with E2E, API, A/B testing & CI/CD workflows)
